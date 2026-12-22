@@ -1,0 +1,233 @@
+{
+  "project": "student-course-management",
+  "version": "1.0.0",
+  "description": "Ground-truth question-answer evaluation dataset for assessing code understanding and retrieval over the Student Course Management Spring Boot repository.",
+  "cases": [
+    {
+      "id": "Q01",
+      "category": "architecture",
+      "difficulty": "easy",
+      "question": "Which class is the main entry point of the application and how is it bootstrapped?",
+      "expected_answer": "CourseApplication in package com.example.course is the main entry point. It is annotated with @SpringBootApplication and calls SpringApplication.run(CourseApplication.class, args) inside its main method.",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseApplication.java",
+          "symbol": "CourseApplication.main",
+          "detail": "Annotated with @SpringBootApplication and invokes SpringApplication.run(CourseApplication.class, args)."
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "configuration",
+      "difficulty": "easy",
+      "question": "What HTTP port does the server run on and what database URL does it use?",
+      "expected_answer": "The server listens on port 8080 and connects to an in-memory H2 database at jdbc:h2:mem:coursedb using driver org.h2.Driver, username 'sa', and an empty password.",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/resources/application.properties",
+          "symbol": "server.port",
+          "detail": "server.port=8080"
+        },
+        {
+          "file": "src/main/resources/application.properties",
+          "symbol": "spring.datasource.url",
+          "detail": "spring.datasource.url=jdbc:h2:mem:coursedb with driver org.h2.Driver, username sa, and blank password."
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "category": "configuration",
+      "difficulty": "easy",
+      "question": "Is the H2 web console enabled, and at what path can it be accessed?",
+      "expected_answer": "Yes. The H2 web console is enabled and accessible at /h2-console (http://localhost:8080/h2-console).",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/resources/application.properties",
+          "symbol": "spring.h2.console.enabled",
+          "detail": "spring.h2.console.enabled=true and spring.h2.console.path=/h2-console."
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "build",
+      "difficulty": "easy",
+      "question": "Which Spring Boot version, Java version, and key dependencies are configured in pom.xml?",
+      "expected_answer": "The project uses spring-boot-starter-parent version 3.3.5 and Java 17. Its dependencies are spring-boot-starter-web, spring-boot-starter-data-jpa, spring-boot-starter-validation, com.h2database:h2 (runtime scope), and spring-boot-starter-test (test scope).",
+      "ground_truth_evidence": [
+        {
+          "file": "pom.xml",
+          "symbol": "parent / properties / dependencies",
+          "detail": "Parent org.springframework.boot:spring-boot-starter-parent:3.3.5, <java.version>17</java.version>, and the five listed dependencies."
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "category": "data-model",
+      "difficulty": "easy",
+      "question": "Which database table does the Course entity map to, and what is the primary key generation strategy?",
+      "expected_answer": "The Course entity maps to the 'courses' table using @Table(name = \"courses\"). Its Long id field uses @Id with @GeneratedValue(strategy = GenerationType.IDENTITY).",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/Course.java",
+          "symbol": "Course / id",
+          "detail": "@Entity and @Table(name = \"courses\"); id is annotated with @Id and @GeneratedValue(strategy = GenerationType.IDENTITY)."
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "data-model",
+      "difficulty": "medium",
+      "question": "What are the validation constraints and default values on credits, maxCapacity, enrolledStudents, and active in Course?",
+      "expected_answer": "credits is required (@NotNull) and must be between 1 and 10. maxCapacity (column max_capacity) is required (@NotNull) and must be between 1 and 500. enrolledStudents (column enrolled_students) has @Min(0), is non-nullable, and defaults to 0. active is a non-nullable boolean defaulting to true.",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/Course.java",
+          "symbol": "credits, maxCapacity, enrolledStudents, active",
+          "detail": "credits: @NotNull @Min(1) @Max(10); maxCapacity: @NotNull @Min(1) @Max(500) @Column(name = \"max_capacity\", nullable = false); enrolledStudents: @Min(0) @Column(name = \"enrolled_students\", nullable = false) = 0; active: @Column(nullable = false) = true."
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "category": "repository",
+      "difficulty": "easy",
+      "question": "What custom query methods are declared in CourseRepository beyond the default JpaRepository methods?",
+      "expected_answer": "CourseRepository declares five derived query methods: findByCodeIgnoreCase(String code), existsByCodeIgnoreCase(String code), findByActiveTrue(), findByInstructorContainingIgnoreCase(String instructor), and findByTitleContainingIgnoreCase(String title).",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseRepository.java",
+          "symbol": "CourseRepository",
+          "detail": "Extends JpaRepository<Course, Long> and defines findByCodeIgnoreCase, existsByCodeIgnoreCase, findByActiveTrue, findByInstructorContainingIgnoreCase, and findByTitleContainingIgnoreCase."
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "category": "api",
+      "difficulty": "medium",
+      "question": "What happens when a client sends POST /api/courses with a valid payload, including how the response status and Location header are built?",
+      "expected_answer": "CourseController.createCourse validates the request body with @Valid and delegates to CourseService.createCourse. The service trims and uppercases the code, rejects duplicates with 409 Conflict, defaults enrolledStudents to 0 if null, validates academic limits, and saves via CourseRepository. The controller responds with 201 Created and sets the Location header to /api/courses/{id} using ServletUriComponentsBuilder.",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseController.java",
+          "symbol": "CourseController.createCourse",
+          "detail": "@PostMapping with @Valid @RequestBody Course; builds Location URI with ServletUriComponentsBuilder.fromCurrentRequest().path(\"/{id}\") and returns ResponseEntity.created(location).body(created)."
+        },
+        {
+          "file": "src/main/java/com/example/course/CourseService.java",
+          "symbol": "CourseService.createCourse",
+          "detail": "Normalizes code to uppercase, checks existsByCodeIgnoreCase (throws 409 CONFLICT), sets enrolledStudents to 0 if null, calls validateAcademicLimits, and calls courseRepository.save(course)."
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "category": "business-logic",
+      "difficulty": "medium",
+      "question": "What HTTP status codes and conditions apply when calling POST /api/courses/{id}/enroll?",
+      "expected_answer": "POST /api/courses/{id}/enroll returns 200 OK with the updated Course after incrementing enrolledStudents by 1. It returns 404 Not Found if the course ID does not exist, 400 Bad Request if the course is inactive, and 409 Conflict if the course has already reached maxCapacity (hasAvailableSeats() is false).",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseController.java",
+          "symbol": "CourseController.enrollStudent",
+          "detail": "@PostMapping(\"/{id}/enroll\") delegates to courseService.enrollStudent(id) and returns ResponseEntity.ok(...)."
+        },
+        {
+          "file": "src/main/java/com/example/course/CourseService.java",
+          "symbol": "CourseService.enrollStudent",
+          "detail": "Calls getCourseById(id) (404 if missing), rejects !course.isActive() with HttpStatus.BAD_REQUEST, rejects !course.hasAvailableSeats() with HttpStatus.CONFLICT, increments enrolledStudents, and saves."
+        },
+        {
+          "file": "src/main/java/com/example/course/Course.java",
+          "symbol": "Course.hasAvailableSeats",
+          "detail": "Returns maxCapacity != null && enrolled < maxCapacity."
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "category": "business-logic",
+      "difficulty": "medium",
+      "question": "Can a course with enrolled students be deleted, and what status code is returned if attempted?",
+      "expected_answer": "No. CourseService.deleteCourse checks whether enrolledStudents > 0 and throws a ResponseStatusException with 409 Conflict if any students are still enrolled. If enrolledStudents is 0, the course is deleted and CourseController returns 204 No Content. If the ID does not exist, it returns 404 Not Found.",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseService.java",
+          "symbol": "CourseService.deleteCourse",
+          "detail": "Throws ResponseStatusException(HttpStatus.CONFLICT, ...) when course.getEnrolledStudents() > 0; otherwise calls courseRepository.delete(course)."
+        },
+        {
+          "file": "src/main/java/com/example/course/CourseController.java",
+          "symbol": "CourseController.deleteCourse",
+          "detail": "@DeleteMapping(\"/{id}\") calls courseService.deleteCourse(id) and returns ResponseEntity.noContent().build()."
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "category": "api",
+      "difficulty": "hard",
+      "question": "If a client sends GET /api/courses?instructor=Ada&search=Data&active=true, which filter actually runs?",
+      "expected_answer": "Only the instructor filter runs. CourseService.getAllCourses evaluates the query parameters with early returns in order: instructor first, then search (title substring), then activeOnly (when true), and finally falls back to findAll().",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseService.java",
+          "symbol": "CourseService.getAllCourses",
+          "detail": "Checks instructor != null && !instructor.isBlank() first, then search != null && !search.isBlank(), then Boolean.TRUE.equals(activeOnly), else courseRepository.findAll()."
+        },
+        {
+          "file": "src/main/java/com/example/course/CourseController.java",
+          "symbol": "CourseController.getAllCourses",
+          "detail": "Passes optional query params active, instructor, and search to courseService.getAllCourses(activeOnly, instructor, search)."
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "category": "business-logic",
+      "difficulty": "medium",
+      "question": "How does updating a course handle duplicate course codes and omitted enrolledStudents values?",
+      "expected_answer": "CourseService.updateCourse normalizes the incoming code to uppercase and only checks existsByCodeIgnoreCase if the normalized code differs from the existing course's code (ignoring case); a conflict throws 409 Conflict. If updatedCourse.getEnrolledStudents() is null, it preserves the existing course's enrolledStudents count before validating academic limits.",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseService.java",
+          "symbol": "CourseService.updateCourse",
+          "detail": "Checks !existing.getCode().equalsIgnoreCase(normalizedCode) && courseRepository.existsByCodeIgnoreCase(normalizedCode) to throw 409 CONFLICT; keeps existing.getEnrolledStudents() when updatedCourse.getEnrolledStudents() is null."
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "category": "business-logic",
+      "difficulty": "easy",
+      "question": "What happens when a client calls POST /api/courses/{id}/drop on a course with zero enrolled students?",
+      "expected_answer": "CourseService.dropStudent checks if enrolledStudents <= 0 and throws a ResponseStatusException with 400 Bad Request ('No enrolled students to drop from course: ...').",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/java/com/example/course/CourseService.java",
+          "symbol": "CourseService.dropStudent",
+          "detail": "Throws ResponseStatusException(HttpStatus.BAD_REQUEST, ...) when course.getEnrolledStudents() <= 0."
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "category": "configuration",
+      "difficulty": "medium",
+      "question": "Why are detailed exception messages visible in HTTP error responses, and how is Open Session in View configured?",
+      "expected_answer": "application.properties sets server.error.include-message=always so ResponseStatusException messages are returned in error responses, and sets spring.jpa.open-in-view=false to disable Open Session in View.",
+      "ground_truth_evidence": [
+        {
+          "file": "src/main/resources/application.properties",
+          "symbol": "server.error.include-message / spring.jpa.open-in-view",
+          "detail": "server.error.include-message=always and spring.jpa.open-in-view=false."
+        }
+      ]
+    }
+  ]
+}
